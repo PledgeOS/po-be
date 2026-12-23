@@ -1,15 +1,14 @@
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { appConfig } from './config/app.config';
+import './common/http.types';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
-    logger: [appConfig.logLevel],
+    bufferLogs: true,
   });
+  app.useLogger(new Logger());
 
-  await app.listen(appConfig.port, appConfig.host);
-  Logger.log(`Listening on ${appConfig.host}:${appConfig.port}`, 'Bootstrap');
+  await app.listen(process.env.PORT ?? 3000);
 }
-
 void bootstrap();
