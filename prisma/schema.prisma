@@ -77,6 +77,7 @@ model User {
   firstName String
   lastName  String
   role      UserRole   @default(CUSTOMER)
+  status    UserStatus @default(ACTIVE)
   status    UserStatus @default(PENDING_VERIFICATION)
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
