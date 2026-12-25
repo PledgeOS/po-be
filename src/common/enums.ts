@@ -1,0 +1,63 @@
+export enum UserRole {
+  CUSTOMER = 'CUSTOMER',
+  OPERATOR = 'OPERATOR',
+  REVIEWER = 'REVIEWER',
+  ADMIN = 'ADMIN',
+}
+
+export enum UserStatus {
+  ACTIVE = 'ACTIVE',
+  INACTIVE = 'INACTIVE',
+  SUSPENDED = 'SUSPENDED',
+  PENDING_VERIFICATION = 'PENDING_VERIFICATION',
+}
+
+export enum CollateralStatus {
+  DRAFT = 'DRAFT',
+  SUBMITTED = 'SUBMITTED',
+  APPRAISED = 'APPRAISED',
+  IN_CUSTODY = 'IN_CUSTODY',
+  RELEASED = 'RELEASED',
+  LIQUIDATED = 'LIQUIDATED',
+}
+
+export enum LoanOfferStatus {
+  DRAFT = 'DRAFT',
+  SENT = 'SENT',
+  ACCEPTED = 'ACCEPTED',
+  DECLINED = 'DECLINED',
+  EXPIRED = 'EXPIRED',
+  WITHDRAWN = 'WITHDRAWN',
+}
+
+export enum LoanStatus {
+  PENDING = 'PENDING',
+  FUNDED = 'FUNDED',
+  ACTIVE = 'ACTIVE',
+  REPAID = 'REPAID',
+  DEFAULTED = 'DEFAULTED',
+  CANCELLED = 'CANCELLED',
+}
+
+export enum PaymentType {
+  REPAYMENT = 'REPAYMENT',
+  DISBURSEMENT = 'DISBURSEMENT',
+  FEE = 'FEE',
+  REFUND = 'REFUND',
+}
+
+export enum PaymentStatus {
+  PENDING = 'PENDING',
+  PROCESSING = 'PROCESSING',
+  COMPLETED = 'COMPLETED',
+  FAILED = 'FAILED',
+  CANCELLED = 'CANCELLED',
+}
+
+export enum CaseStatus {
+  OPEN = 'OPEN',
+  UNDER_REVIEW = 'UNDER_REVIEW',
+  ACTION_REQUIRED = 'ACTION_REQUIRED',
+  RESOLVED = 'RESOLVED',
+  CLOSED = 'CLOSED',
+}
