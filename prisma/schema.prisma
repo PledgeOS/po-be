@@ -78,6 +78,7 @@ model User {
   lastName  String
   role      UserRole   @default(CUSTOMER)
   status    UserStatus @default(ACTIVE)
+  status    UserStatus @default(PENDING_VERIFICATION)
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
 
@@ -85,6 +86,7 @@ model User {
   offers      LoanOffer[]  @relation("OfferCustomer")
   loans       Loan[]       @relation("LoanBorrower")
   sessions    Session[]
+  auditEvents AuditEvent[] @relation("AuditActor")
 }
 
 model Session {
@@ -98,6 +100,7 @@ model Session {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@index([expiresAt])
 }
 
 model Collateral {
@@ -116,6 +119,7 @@ model Collateral {
   offers LoanOffer[]
 
   @@index([ownerId])
+  @@index([status])
 }
 
 model LoanOffer {
@@ -135,6 +139,10 @@ model LoanOffer {
   collateral Collateral @relation(fields: [collateralId], references: [id], onDelete: Restrict)
   customer   User       @relation("OfferCustomer", fields: [customerId], references: [id], onDelete: Restrict)
   loans      Loan[]
+
+  @@index([collateralId])
+  @@index([customerId])
+  @@index([status])
 }
 
 model Loan {
@@ -153,6 +161,11 @@ model Loan {
   offer    LoanOffer @relation(fields: [offerId], references: [id], onDelete: Restrict)
   borrower User      @relation("LoanBorrower", fields: [borrowerId], references: [id], onDelete: Restrict)
   payments Payment[]
+  cases    Case[]
+
+  @@index([offerId])
+  @@index([borrowerId])
+  @@index([status])
 }
 
 model Payment {
@@ -167,4 +180,38 @@ model Payment {
   updatedAt DateTime      @updatedAt
 
   loan Loan @relation(fields: [loanId], references: [id], onDelete: Restrict)
+
+  @@index([loanId])
+  @@index([status])
+}
+
+model Case {
+  id        String     @id @default(cuid())
+  loanId    String?
+  status    CaseStatus @default(OPEN)
+  title     String
+  notes     String?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  loan Loan? @relation(fields: [loanId], references: [id], onDelete: SetNull)
+
+  @@index([loanId])
+  @@index([status])
+}
+
+model AuditEvent {
+  id         String   @id @default(cuid())
+  actorId    String?
+  entityType String
+  entityId   String
+  action     String
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
 }
