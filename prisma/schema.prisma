@@ -21,39 +21,198 @@ enum UserStatus {
   PENDING_VERIFICATION
 }
 
+enum CollateralStatus {
+  DRAFT
+  SUBMITTED
+  APPRAISED
+  IN_CUSTODY
+  RELEASED
+  LIQUIDATED
+}
+
+enum LoanOfferStatus {
+  DRAFT
+  SENT
+  ACCEPTED
+  DECLINED
+  EXPIRED
+  WITHDRAWN
+}
+
+enum LoanStatus {
+  PENDING
+  FUNDED
+  ACTIVE
+  REPAID
+  DEFAULTED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum PaymentType {
+  REPAYMENT
+  DISBURSEMENT
+  FEE
+  REFUND
+}
+
+enum CaseStatus {
+  OPEN
+  UNDER_REVIEW
+  ACTION_REQUIRED
+  RESOLVED
+  CLOSED
+}
+
 model User {
-  id           String     @id @default(cuid())
-  email        String     @unique
-  passwordHash String?
-  firstName    String
-  lastName     String
-  role         UserRole   @default(CUSTOMER)
-  status       UserStatus @default(PENDING_VERIFICATION)
-  lastLoginAt  DateTime?
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
+  id        String     @id @default(cuid())
+  email     String     @unique
+  firstName String
+  lastName  String
+  role      UserRole   @default(CUSTOMER)
+  status    UserStatus @default(ACTIVE)
+  status    UserStatus @default(PENDING_VERIFICATION)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
 
-  sessions Session[]
-
-  @@index([role])
-  @@index([status])
+  collateral  Collateral[] @relation("CollateralOwner")
+  offers      LoanOffer[]  @relation("OfferCustomer")
+  loans       Loan[]       @relation("LoanBorrower")
+  sessions    Session[]
+  auditEvents AuditEvent[] @relation("AuditActor")
 }
 
 model Session {
-  id         String    @id @default(cuid())
-  userId     String
-  tokenHash  String    @unique
-  ipAddress  String?
-  userAgent  String?
-  expiresAt  DateTime
-  revokedAt  DateTime?
-  lastUsedAt DateTime?
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime  @updatedAt
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  revokedAt DateTime?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([expiresAt])
   @@index([revokedAt])
+}
+
+model Collateral {
+  id             String           @id @default(cuid())
+  ownerId        String
+  title          String
+  description    String
+  category       String
+  estimatedValue Decimal          @db.Decimal(18, 2)
+  currency       String           @default("USD")
+  status         CollateralStatus @default(DRAFT)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  owner  User        @relation("CollateralOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  offers LoanOffer[]
+
+  @@index([ownerId])
+  @@index([status])
+}
+
+model LoanOffer {
+  id              String          @id @default(cuid())
+  collateralId    String
+  customerId      String
+  principalAmount Decimal         @db.Decimal(18, 2)
+  interestRateBps Int
+  feeAmount       Decimal         @default(0) @db.Decimal(18, 2)
+  currency        String          @default("USD")
+  termDays        Int
+  expiresAt       DateTime?
+  status          LoanOfferStatus @default(DRAFT)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  collateral Collateral @relation(fields: [collateralId], references: [id], onDelete: Restrict)
+  customer   User       @relation("OfferCustomer", fields: [customerId], references: [id], onDelete: Restrict)
+  loans      Loan[]
+
+  @@index([collateralId])
+  @@index([customerId])
+  @@index([status])
+}
+
+model Loan {
+  id                String     @id @default(cuid())
+  offerId           String
+  borrowerId        String
+  principalAmount   Decimal    @db.Decimal(18, 2)
+  outstandingAmount Decimal    @db.Decimal(18, 2)
+  interestRateBps   Int
+  currency          String     @default("USD")
+  dueAt             DateTime?
+  status            LoanStatus @default(PENDING)
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  offer    LoanOffer @relation(fields: [offerId], references: [id], onDelete: Restrict)
+  borrower User      @relation("LoanBorrower", fields: [borrowerId], references: [id], onDelete: Restrict)
+  payments Payment[]
+  cases    Case[]
+
+  @@index([offerId])
+  @@index([borrowerId])
+  @@index([status])
+}
+
+model Payment {
+  id        String        @id @default(cuid())
+  loanId    String
+  type      PaymentType
+  status    PaymentStatus @default(PENDING)
+  amount    Decimal       @db.Decimal(18, 2)
+  currency  String        @default("USD")
+  reference String?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  loan Loan @relation(fields: [loanId], references: [id], onDelete: Restrict)
+
+  @@index([loanId])
+  @@index([status])
+}
+
+model Case {
+  id        String     @id @default(cuid())
+  loanId    String?
+  status    CaseStatus @default(OPEN)
+  title     String
+  notes     String?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  loan Loan? @relation(fields: [loanId], references: [id], onDelete: SetNull)
+
+  @@index([loanId])
+  @@index([status])
+}
+
+model AuditEvent {
+  id         String   @id @default(cuid())
+  actorId    String?
+  entityType String
+  entityId   String
+  action     String
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
 }
