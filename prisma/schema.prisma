@@ -101,6 +101,7 @@ model Session {
 
   @@index([userId])
   @@index([expiresAt])
+  @@index([revokedAt])
 }
 
 model Collateral {
