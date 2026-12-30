@@ -1,0 +1,39 @@
+export enum CollateralCategory {
+  JEWELRY = 'JEWELRY',
+  WATCH = 'WATCH',
+  ELECTRONICS = 'ELECTRONICS',
+  VEHICLE = 'VEHICLE',
+  PRECIOUS_METAL = 'PRECIOUS_METAL',
+  LUXURY_GOODS = 'LUXURY_GOODS',
+  TOOL = 'TOOL',
+  OTHER = 'OTHER',
+}
+
+export enum CollateralStatus {
+  DRAFT = 'DRAFT',
+  INTAKE = 'INTAKE',
+  APPRAISED = 'APPRAISED',
+  IN_CUSTODY = 'IN_CUSTODY',
+  PLEDGED = 'PLEDGED',
+  RELEASE_PENDING = 'RELEASE_PENDING',
+  RELEASED = 'RELEASED',
+  LIQUIDATED = 'LIQUIDATED',
+  LOST = 'LOST',
+}
+
+export enum CollateralAttachmentType {
+  PHOTO = 'PHOTO',
+  DOCUMENT = 'DOCUMENT',
+  RECEIPT = 'RECEIPT',
+  CERTIFICATE = 'CERTIFICATE',
+  VIDEO = 'VIDEO',
+  OTHER = 'OTHER',
+}
+
+export enum ConditionGrade {
+  EXCELLENT = 'EXCELLENT',
+  GOOD = 'GOOD',
+  FAIR = 'FAIR',
+  POOR = 'POOR',
+  DAMAGED = 'DAMAGED',
+}
